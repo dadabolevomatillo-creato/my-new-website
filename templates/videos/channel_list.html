@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Все каналы — MyTube{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">Все каналы</h1>
+    <p class="text-muted small mb-0">Авторы и каналы на платформе MyTube</p>
+  </div>
+  {% if user.is_authenticated and not user_channel %}
+    <a href="{% url 'videos:create_channel' %}" class="btn btn-danger rounded-pill px-4">
+      <i class="bi bi-plus-circle me-1"></i>Создать канал
+    </a>
+  {% endif %}
+</div>
+
+{% if channels %}
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+    {% for ch in channels %}
+      <div class="col">
+        <a href="{% url 'videos:channel_detail' ch.pk %}" class="card border-0 shadow-sm rounded-4 p-3 text-decoration-none text-dark h-100">
+          <div class="d-flex align-items-center gap-3">
+            {% if ch.avatar %}
+              <img src="{{ ch.avatar.url }}" alt="{{ ch.name }}" class="yt-avatar" style="width: 56px; height: 56px;">
+            {% else %}
+              <span class="yt-avatar yt-avatar-fallback" style="width: 56px; height: 56px; font-size: 1.35rem;">
+                {{ ch.name|first|upper }}
+              </span>
+            {% endif %}
+            <div class="min-w-0">
+              <div class="fw-bold text-truncate">{{ ch.name }}</div>
+              <div class="text-muted small">@{{ ch.owner.username }} &bull; {{ ch.videos_count }} видео</div>
+              {% if ch.description %}
+                <div class="text-muted small text-truncate mt-1">{{ ch.description }}</div>
+              {% endif %}
+            </div>
+          </div>
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="text-center py-5 bg-light rounded-4">
+    <i class="bi bi-tv fs-1 text-muted d-block mb-3"></i>
+    <h2 class="h5 fw-bold">Каналов пока нет</h2>
+    <p class="text-muted mb-3">Создайте первый канал на платформе.</p>
+    <a href="{% url 'videos:create_channel' %}" class="btn btn-danger rounded-pill px-4">Создать канал</a>
+  </div>
+{% endif %}
+{% endblock %}

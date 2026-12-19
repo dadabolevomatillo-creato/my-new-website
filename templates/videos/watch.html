@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}{{ video.title }} — MyTube{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-12 col-xl-8">
+    <div class="yt-player-box mb-3">
+      <video
+        controls
+        autoplay
+        playsinline
+        {% if video.thumbnail %}poster="{{ video.thumbnail.url }}"{% endif %}
+      >
+        <source src="{{ video.video_file.url }}">
+        Ваш браузер не поддерживает воспроизведение видео.
+      </video>
+    </div>
+
+    <h1 class="h4 fw-bold mb-3">{{ video.title }}</h1>
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div class="d-flex align-items-center gap-3">
+        <a href="{% url 'videos:channel_detail' video.channel.pk %}" class="text-decoration-none">
+          {% if video.channel.avatar %}
+            <img src="{{ video.channel.avatar.url }}" alt="{{ video.channel.name }}" class="yt-avatar" style="width: 44px; height: 44px;">
+          {% else %}
+            <span class="yt-avatar yt-avatar-fallback" style="width: 44px; height: 44px;">
+              {{ video.channel.name|first|upper }}
+            </span>
+          {% endif %}
+        </a>
+        <div>
+          <a href="{% url 'videos:channel_detail' video.channel.pk %}" class="fw-bold text-dark text-decoration-none d-block">
+            {{ video.channel.name }}
+          </a>
+          <small class="text-muted">{{ video.channel.videos_count }} видео</small>
+        </div>
+        <a href="{% url 'videos:channel_detail' video.channel.pk %}" class="btn btn-dark btn-sm rounded-pill px-3 ms-2">
+          Перейти на канал
+        </a>
+      </div>
+
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        {% if user.is_authenticated %}
+          <form id="likeForm" method="post" action="{% url 'videos:toggle_like' video.pk %}" class="m-0">
+            {% csrf_token %}
+            <button id="likeButton" type="submit" class="yt-like-btn {% if is_liked %}liked{% endif %}">
+              <i id="likeIcon" class="bi {% if is_liked %}bi-hand-thumbs-up-fill{% else %}bi-hand-thumbs-up{% endif %}"></i>
+              <span>Лайк</span>
+              <span id="likeCount" class="fw-bold">{{ video.likes_count }}</span>
+            </button>
+          </form>
+        {% else %}
+          <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="yt-like-btn text-decoration-none">
+            <i class="bi bi-hand-thumbs-up"></i>
+            <span>Лайк</span>
+            <span class="fw-bold">{{ video.likes_count }}</span>
+          </a>
+        {% endif %}
+
+        {% if user == video.channel.owner %}
+          <form method="post" action="{% url 'videos:delete_video' video.pk %}" class="m-0" onsubmit="return confirm('Удалить это видео?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger rounded-pill px-3">
+              <i class="bi bi-trash me-1"></i>Удалить
+            </button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="yt-description-box mb-4">
+      <div class="fw-semibold mb-2">
+        {{ video.views_count }} просмотров &bull; {{ video.created_at|date:"d.m.Y H:i" }}
+      </div>
+      <div class="text-break">{{ video.description|linebreaksbr }}</div>
+    </div>
+
+    <section id="comments" class="mt-4">
+      <h2 class="h5 fw-bold mb-3">Комментарии ({{ comments.count }})</h2>
+
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'videos:add_comment' video.pk %}" class="mb-4">
+          {% csrf_token %}
+          <div class="d-flex gap-3 align-items-start">
+            {% if user_channel and user_channel.avatar %}
+              <img src="{{ user_channel.avatar.url }}" alt="{{ user.username }}" class="yt-avatar mt-1">
+            {% else %}
+              <span class="yt-avatar yt-avatar-fallback mt-1">{{ user.username|first|upper }}</span>
+            {% endif %}
+            <div class="flex-grow-1">
+              {{ comment_form.text }}
+              <div class="d-flex justify-content-end mt-2">
+                <button type="submit" class="btn btn-primary rounded-pill px-4 btn-sm fw-semibold">
+                  Оставить комментарий
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      {% else %}
+        <div class="alert alert-light border rounded-3 mb-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
+          <span>Войдите в аккаунт, чтобы оставить комментарий.</span>
+          <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+            Войти
+          </a>
+        </div>
+      {% endif %}
+
+      {% if comments %}
+        <div class="d-flex flex-column gap-3">
+          {% for comment in comments %}
+            <div class="d-flex gap-3 align-items-start">
+              {% if comment.author.channel and comment.author.channel.avatar %}
+                <img src="{{ comment.author.channel.avatar.url }}" alt="{{ comment.author.username }}" class="yt-avatar">
+              {% else %}
+                <span class="yt-avatar yt-avatar-fallback">{{ comment.author.username|first|upper }}</span>
+              {% endif %}
+              <div class="flex-grow-1 min-w-0">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <span class="fw-semibold small">{{ comment.author.username }}</span>
+                  <span class="text-muted small">{{ comment.created_at|timesince }} назад</span>
+                </div>
+                <p class="mb-0 text-break">{{ comment.text|linebreaksbr }}</p>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted">Пока нет комментариев. Будьте первым!</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <h2 class="h6 fw-bold mb-3">Другие видео</h2>
+    {% if related_videos %}
+      <div class="d-flex flex-column gap-3">
+        {% for item in related_videos %}
+          <a href="{% url 'videos:watch_video' item.pk %}" class="yt-related-card">
+            <div class="yt-related-thumb">
+              {% if item.thumbnail %}
+                <img src="{{ item.thumbnail.url }}" alt="{{ item.title }}" class="yt-thumb-media">
+              {% else %}
+                <video src="{{ item.video_file.url }}#t=0.5" preload="metadata" muted playsinline class="yt-thumb-media"></video>
+              {% endif %}
+            </div>
+            <div class="min-w-0 flex-grow-1">
+              <div class="yt-video-title small mb-1">{{ item.title }}</div>
+              <div class="yt-video-meta small text-truncate">{{ item.channel.name }}</div>
+              <div class="yt-video-meta small">{{ item.views_count }} просм.</div>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-muted small">Других видео пока нет.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

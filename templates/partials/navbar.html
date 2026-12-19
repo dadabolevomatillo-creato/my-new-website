@@ -1,0 +1,115 @@
+<nav class="navbar yt-navbar fixed-top px-2 px-sm-3">
+  <div class="container-fluid d-flex align-items-center justify-content-between gap-2 flex-nowrap">
+    <div class="d-flex align-items-center gap-1 gap-sm-2 flex-shrink-0">
+      <button id="sidebarToggle" class="yt-icon-btn" type="button" aria-label="Меню">
+        <i class="bi bi-list fs-4"></i>
+      </button>
+      <a class="yt-brand" href="{% url 'videos:home' %}">
+        <span class="yt-brand-icon">
+          <i class="bi bi-play-fill"></i>
+        </span>
+        <span class="yt-brand-text">MyTube</span>
+      </a>
+    </div>
+
+    <form class="yt-search-form mx-1 mx-md-3" action="{% url 'videos:home' %}" method="get" role="search">
+      <div class="yt-search-group">
+        <input
+          type="search"
+          name="q"
+          class="yt-search-input"
+          placeholder="Введите запрос..."
+          value="{{ query|default:'' }}"
+          aria-label="Поиск видео"
+        >
+        <button class="yt-search-btn" type="submit" aria-label="Найти">
+          <i class="bi bi-search"></i>
+        </button>
+      </div>
+    </form>
+
+    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+      {% if user.is_authenticated %}
+        <a href="{% url 'videos:upload_video' %}" class="btn btn-light border rounded-pill d-inline-flex align-items-center gap-1 px-3 py-1">
+          <i class="bi bi-camera-video"></i>
+          <span class="d-none d-md-inline">Загрузить</span>
+        </a>
+
+        <div class="dropdown">
+          <button
+            class="btn p-0 border-0 bg-transparent dropdown-toggle d-flex align-items-center gap-1"
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            aria-label="Аккаунт"
+          >
+            {% if user_channel and user_channel.avatar %}
+              <img src="{{ user_channel.avatar.url }}" alt="{{ user_channel.name }}" class="yt-avatar">
+            {% else %}
+              <span class="yt-avatar yt-avatar-fallback">
+                {{ user.username|first|upper }}
+              </span>
+            {% endif %}
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-2">
+            <li class="px-3 py-2 border-bottom">
+              <div class="fw-semibold">{{ user.username }}</div>
+              {% if user_channel %}
+                <small class="text-muted">{{ user_channel.name }}</small>
+              {% else %}
+                <small class="text-muted">Канал не создан</small>
+              {% endif %}
+            </li>
+            {% if user_channel %}
+              <li>
+                <a class="dropdown-item py-2" href="{% url 'videos:channel_detail' user_channel.pk %}">
+                  <i class="bi bi-person-square me-2"></i>Мой канал
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item py-2" href="{% url 'videos:edit_channel' %}">
+                  <i class="bi bi-gear me-2"></i>Настройки канала
+                </a>
+              </li>
+            {% else %}
+              <li>
+                <a class="dropdown-item py-2" href="{% url 'videos:create_channel' %}">
+                  <i class="bi bi-plus-circle me-2"></i>Создать канал
+                </a>
+              </li>
+            {% endif %}
+            <li>
+              <a class="dropdown-item py-2" href="{% url 'videos:liked_videos' %}">
+                <i class="bi bi-hand-thumbs-up me-2"></i>Понравившиеся
+              </a>
+            </li>
+            {% if user.is_staff %}
+              <li>
+                <a class="dropdown-item py-2" href="{% url 'admin:index' %}">
+                  <i class="bi bi-shield-lock me-2"></i>Админ-панель
+                </a>
+              </li>
+            {% endif %}
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="dropdown-item py-2 text-danger">
+                  <i class="bi bi-box-arrow-right me-2"></i>Выйти
+                </button>
+              </form>
+            </li>
+          </ul>
+        </div>
+      {% else %}
+        <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary rounded-pill px-3 py-1 d-inline-flex align-items-center gap-1">
+          <i class="bi bi-person-circle"></i>
+          <span>Войти</span>
+        </a>
+        <a href="{% url 'accounts:signup' %}" class="btn btn-danger rounded-pill px-3 py-1 d-none d-sm-inline-flex align-items-center">
+          Регистрация
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</nav>

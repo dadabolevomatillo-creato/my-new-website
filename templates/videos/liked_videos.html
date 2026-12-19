@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Понравившиеся видео — MyTube{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">Понравившиеся видео</h1>
+    <p class="text-muted small mb-0">Видео, которым вы поставили лайк</p>
+  </div>
+</div>
+
+{% if videos %}
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xxl-4 g-4">
+    {% for video in videos %}
+      <div class="col">
+        {% include "partials/video_card.html" with video=video %}
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="text-center py-5 bg-light rounded-4">
+    <i class="bi bi-hand-thumbs-up fs-1 text-muted d-block mb-3"></i>
+    <h2 class="h5 fw-bold">Список пуст</h2>
+    <p class="text-muted mb-3">Отметьте понравившиеся видео лайком, и они появятся здесь.</p>
+    <a href="{% url 'videos:home' %}" class="btn btn-dark rounded-pill px-4">Смотреть видео</a>
+  </div>
+{% endif %}
+{% endblock %}

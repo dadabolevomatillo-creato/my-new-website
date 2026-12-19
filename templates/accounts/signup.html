@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация — MyTube{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+  <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5">
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+      <div class="text-center mb-4">
+        <span class="yt-brand-icon mb-2" style="width: 44px; height: 30px; font-size: 1.2rem;">
+          <i class="bi bi-play-fill"></i>
+        </span>
+        <h1 class="h4 fw-bold mb-1">Создать аккаунт</h1>
+        <p class="text-muted small mb-0">Присоединяйтесь к MyTube, чтобы создать канал и делиться видео</p>
+      </div>
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger py-2 small rounded-3">
+          {% for error in form.non_field_errors %}
+            <div>{{ error }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if request.GET.next %}
+          <input type="hidden" name="next" value="{{ request.GET.next }}">
+        {% endif %}
+        {% for field in form %}
+          <div class="mb-3">
+            <label for="{{ field.id_for_label }}" class="form-label fw-medium">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+              <div class="form-text small">{{ field.help_text|safe }}</div>
+            {% endif %}
+            {% if field.errors %}
+              <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-danger w-100 rounded-pill py-2 fw-semibold">
+          Зарегистрироваться
+        </button>
+      </form>
+
+      <div class="text-center mt-4 small text-muted">
+        Уже есть аккаунт?
+        <a href="{% url 'accounts:login' %}" class="text-decoration-none fw-semibold">Войти</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

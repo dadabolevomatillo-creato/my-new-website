@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}{{ channel.name }} — MyTube{% endblock %}
+
+{% block content %}
+<div class="yt-channel-banner mb-4">
+  <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-4">
+    <div class="d-flex align-items-center gap-3 gap-md-4">
+      {% if channel.avatar %}
+        <img src="{{ channel.avatar.url }}" alt="{{ channel.name }}" class="yt-avatar yt-avatar-lg border border-2 border-white">
+      {% else %}
+        <span class="yt-avatar yt-avatar-lg yt-avatar-fallback border border-2 border-white">
+          {{ channel.name|first|upper }}
+        </span>
+      {% endif %}
+      <div>
+        <h1 class="h3 fw-bold mb-1">{{ channel.name }}</h1>
+        <div class="text-white-50 small mb-2">
+          @{{ channel.owner.username }} &bull; {{ channel.videos_count }} видео &bull; {{ channel.total_views }} просмотров
+        </div>
+        {% if channel.description %}
+          <p class="mb-0 text-white-75 small" style="max-width: 680px;">{{ channel.description }}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if user == channel.owner %}
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'videos:upload_video' %}" class="btn btn-danger rounded-pill px-3">
+          <i class="bi bi-camera-video me-1"></i>Загрузить видео
+        </a>
+        <a href="{% url 'videos:edit_channel' %}" class="btn btn-outline-light rounded-pill px-3">
+          <i class="bi bi-pencil me-1"></i>Настроить канал
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h2 class="h5 fw-bold mb-0">Видео канала</h2>
+</div>
+
+{% if videos %}
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xxl-4 g-4">
+    {% for video in videos %}
+      <div class="col">
+        {% include "partials/video_card.html" with video=video %}
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="text-center py-5 bg-light rounded-4">
+    <i class="bi bi-film fs-1 text-muted d-block mb-3"></i>
+    <h3 class="h5 fw-bold">На канале пока нет видео</h3>
+    {% if user == channel.owner %}
+      <p class="text-muted mb-3">Загрузите своё первое видео, чтобы оно появилось на странице канала.</p>
+      <a href="{% url 'videos:upload_video' %}" class="btn btn-danger rounded-pill px-4">Загрузить видео</a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}
